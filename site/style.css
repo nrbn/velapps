@@ -1,0 +1,91 @@
+:root {
+  --ground: #F7F5F0;
+  --surface: #FFFFFF;
+  --ink: #1B1A17;
+  --muted: #5F5B53;
+  --line: #E6E1D7;
+  --green: #1E6B4F;
+  --green-soft: #E3F0EA;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #151513;
+    --surface: #1F1E1B;
+    --ink: #F2EFE8;
+    --muted: #B3AEA3;
+    --line: #34322D;
+    --green: #5FD39A;
+    --green-soft: #1E3A2E;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+main, header.top, footer {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+header.top {
+  padding-top: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+header.top a { color: var(--ink); text-decoration: none; font-weight: 700; letter-spacing: -0.01em; }
+
+h1 { font-size: 2.1rem; line-height: 1.2; letter-spacing: -0.02em; margin: 2.5rem 0 0.5rem; }
+h2 { font-size: 1.25rem; margin: 2.25rem 0 0.4rem; }
+p, li { color: var(--ink); }
+.lead { color: var(--muted); font-size: 1.1rem; margin-top: 0; }
+.muted { color: var(--muted); }
+
+a { color: var(--green); text-underline-offset: 0.15em; }
+
+.apps { display: grid; gap: 1rem; margin: 2rem 0 3rem; padding: 0; list-style: none; }
+
+.app {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1.1rem;
+}
+
+.app img { width: 64px; height: 64px; border-radius: 15px; flex: none; }
+.app h2 { margin: 0; font-size: 1.15rem; }
+.app p { margin: 0.2rem 0 0.5rem; color: var(--muted); }
+.app .links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; font-size: 0.95rem; }
+
+.hero { display: flex; gap: 1rem; align-items: center; margin-top: 2.5rem; }
+.hero img { width: 72px; height: 72px; border-radius: 16px; }
+.hero h1 { margin: 0; }
+
+.note {
+  background: var(--green-soft);
+  border-radius: 14px;
+  padding: 0.9rem 1.1rem;
+}
+
+footer {
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  padding-bottom: 2.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem;
+}

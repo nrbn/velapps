@@ -1,0 +1,51 @@
+# =============================================================================
+# docker-compose.yml: the VPS's front door («edge»). The only stack with public ports.
+#
+#   cd /opt/velapps && docker compose up -d
+#
+# One nginx (jonasal/nginx-certbot) owns 80/443 and the Let's Encrypt certificates, and sends
+# each domain on (conf.d/):
+#   velapps.com, www         → the landing page in site/ (static files)
+#   kuraloli.velapps.com     → kuraloli-web:80             (~kuraloli, its own stack)
+#   kuraloli.com             → the same (old app versions), until the domain is let go
+#   middagstilbud.velapps.com → middagstilbud-api:8001     (/opt/middagstilbud, its own stack)
+#
+# The apps join the external Docker network «edge» and are looked up when a request comes,
+# so each app deploys on its own (`up -d --build` in its folder) without touching this one,
+# and this one starts with an app down (that domain answers 502 until it is back).
+#
+# A changed conf.d/ or site/ needs no restart:
+#   docker compose exec nginx nginx -t && docker compose exec nginx nginx -s reload
+# A new domain in conf.d/ needs a certificate: `docker compose restart nginx` (certbot runs
+# at start; DNS must point here first).
+# =============================================================================
+
+name: velapps
+
+services:
+  nginx:
+    image: jonasal/nginx-certbot:5-alpine
+    container_name: velapps-edge
+    restart: always
+    environment:
+      CERTBOT_EMAIL: ${CERTBOT_EMAIL:?set CERTBOT_EMAIL in .env (Let's Encrypt notices)}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - ./conf.d:/etc/nginx/user_conf.d:ro
+      - ./site:/usr/share/nginx/velapps:ro
+    networks:
+      - edge
+    logging:                      # access logs hold IP addresses: keep them short (site/…/personvern)
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+networks:
+  edge:
+    external: true                # docker network create edge (once)
+
+volumes:
+  letsencrypt:
+    name: velapps_letsencrypt
