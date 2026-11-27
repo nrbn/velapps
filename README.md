@@ -9,7 +9,7 @@ One nginx ([jonasal/nginx-certbot](https://github.com/JonasAlfredsson/docker-ngi
 | velapps.com, www | the static site in `site/` (landing page, privacy, support) | `conf.d/velapps.conf` |
 | kuraloli.velapps.com | `kuraloli-web:80`, the kuraloli stack in `/opt/kuraloli` | `conf.d/kuraloli.conf` |
 | kuraloli.com | the same, for old app versions, until the domain is let go | `conf.d/kuraloli-old.conf` |
-| middagstilbud.velapps.com | `middagstilbud-api:8001`, the stack in `/opt/middagstilbud` (only `/api/`) | `conf.d/middagstilbud.conf` |
+| middagstilbud.velapps.com | `middagstilbud-api:8001`, the stack in `/opt/middagstilbud` (only `/api/`, no Swagger) | `conf.d/middagstilbud.conf` |
 
 Every app is its own Docker Compose stack with no public ports. It joins the external network `edge`, and nginx looks the app up when a request comes. So an app deploys on its own (`git pull && docker compose … up -d --build` in its folder) without touching this stack or the other apps. If an app is down, only its domain answers 502.
 
