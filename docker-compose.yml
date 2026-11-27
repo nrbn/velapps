@@ -6,7 +6,7 @@
 # One nginx (jonasal/nginx-certbot) owns 80/443 and the Let's Encrypt certificates, and sends
 # each domain on (conf.d/):
 #   velapps.com, www         → the landing page in site/ (static files)
-#   kuraloli.velapps.com     → kuraloli-web:80             (~kuraloli, its own stack)
+#   kuraloli.velapps.com     → kuraloli-web:80             (/opt/kuraloli, its own stack)
 #   kuraloli.com             → the same (old app versions), until the domain is let go
 #   middagstilbud.velapps.com → middagstilbud-api:8001     (/opt/middagstilbud, its own stack)
 #

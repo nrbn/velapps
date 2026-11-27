@@ -7,8 +7,8 @@ One nginx ([jonasal/nginx-certbot](https://github.com/JonasAlfredsson/docker-ngi
 | Domain | Goes to | Config |
 |---|---|---|
 | velapps.com, www | the static site in `site/` (landing page, privacy, support) | `conf.d/velapps.conf` |
-| kuraloli.velapps.com | `kuraloli-web:80`, the kuraloli stack (kuraloli user's home folder) | `conf.d/kuraloli.conf` |
-| kuraloli.com | the same, for old app versions, until the domain is let go | `conf.d/kuraloli.conf` |
+| kuraloli.velapps.com | `kuraloli-web:80`, the kuraloli stack in `/opt/kuraloli` | `conf.d/kuraloli.conf` |
+| kuraloli.com | the same, for old app versions, until the domain is let go | `conf.d/kuraloli-old.conf` |
 | middagstilbud.velapps.com | `middagstilbud-api:8001`, the stack in `/opt/middagstilbud` (only `/api/`) | `conf.d/middagstilbud.conf` |
 
 Every app is its own Docker Compose stack with no public ports. It joins the external network `edge`, and nginx looks the app up when a request comes. So an app deploys on its own (`git pull && docker compose … up -d --build` in its folder) without touching this stack or the other apps. If an app is down, only its domain answers 502.
@@ -35,10 +35,10 @@ Each domain needs a DNS A record pointing to the VPS before nginx starts. Otherw
 
 - **Page or text in `site/`**: `git pull`. Files are served straight from the folder, so no restart is needed.
 - **Routing in `conf.d/`**: `git pull && docker compose exec nginx nginx -t && docker compose exec nginx nginx -s reload`. There is no downtime.
-- **New domain**: add a server block with its own `ssl_certificate` paths under `/etc/letsencrypt/live/<domain>/`, add the DNS record, then `docker compose restart nginx` to get the certificate.
-- **Let kuraloli.com go**: delete its server block in `conf.d/kuraloli.conf`, then reload.
+- **New domain**: add a file with one server block with its own `ssl_certificate` paths under `/etc/letsencrypt/live/<domain>/`, add the DNS record, then `docker compose restart nginx` to get the certificate.
+- **Let kuraloli.com go**: delete `conf.d/kuraloli-old.conf`, then reload. Its own file, because certbot puts every `server_name` in a file into each of that file's certificates.
 
-`*.conf` files in `conf.d/` are read by nginx and by certbot. `kuraloli.inc` is only included from `kuraloli.conf`.
+`*.conf` files in `conf.d/` are read by nginx and by certbot. `kuraloli.inc` is only included from `kuraloli.conf` and `kuraloli-old.conf`.
 
 ## Moving from kuraloli's nginx (once, November 2026)
 
@@ -47,7 +47,7 @@ Until now kuraloli's own nginx held 80/443. Kuraloli gives the ports up in the s
 ```
 # 0. Before: /opt/middagstilbud running (docs/USAGE.md there), DNS for every domain above in place
 # 1. kuraloli: build first, then switch; its nginx comes back without ports, as kuraloli-web
-cd ~ && git pull
+cd /opt/kuraloli && git pull
 docker compose -f docker-compose.prod.yml build
 docker compose -f docker-compose.prod.yml up -d
 # 2. the front door takes 80/443 and gets the certificates
@@ -75,4 +75,4 @@ After that, for kuraloli:
 5. Logged-in users sign in once more, because the token issuer changed.
 6. Later, delete the old certificate volume: `docker volume rm kural_prod_letsencrypt_data`.
 
-**Going back** if something fails: `cd /opt/velapps && docker compose down`, then in `~` run `git checkout <previous commit>` and `docker compose -f docker-compose.prod.yml up -d --build`.
+**Going back** if something fails: `cd /opt/velapps && docker compose down`, then in `/opt/kuraloli` run `git checkout <previous commit>` and `docker compose -f docker-compose.prod.yml up -d --build`.
