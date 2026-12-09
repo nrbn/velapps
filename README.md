@@ -18,6 +18,8 @@ Pages the app stores link to:
 - Middagstilbud: privacy `https://velapps.com/middagstilbud/personvern/`, support `https://velapps.com/middagstilbud/`
 - Kural Oli: privacy `https://kuraloli.velapps.com/privacy`, support `https://kuraloli.velapps.com/support`
 
+AdMob's `app-ads.txt` (Kural Oli's ads) is `site/app-ads.txt`. It is served at `https://velapps.com/app-ads.txt` and, by `conf.d/kuraloli.inc`, at `https://kuraloli.velapps.com/app-ads.txt` and `https://kuraloli.com/app-ads.txt`, so AdMob finds it whichever of them the store listing names as the developer website. To change it, edit the file and `git pull`. A change in `kuraloli.inc` needs a reload.
+
 ## First time
 
 ```
